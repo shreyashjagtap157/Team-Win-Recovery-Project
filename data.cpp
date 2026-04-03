@@ -536,7 +536,7 @@ void DataManager::SetBackupFolder()
 	if (partition != NULL) {
 		SetValue("tw_storage_display_name", partition->Storage_Name);
 		char free_space[255];
-		sprintf(free_space, "%llu", partition->Free / 1024 / 1024);
+		snprintf(free_space, sizeof(free_space), "%llu", partition->Free / 1024 / 1024);
 		SetValue("tw_storage_free_size", free_space);
 		string zip_path, zip_root, storage_path;
 		GetValue(TW_ZIP_LOCATION_VAR, zip_path);
@@ -683,7 +683,7 @@ void DataManager::SetDefaultValues()
 	string Lun_File_str = CUSTOM_LUN_FILE;
 	size_t found = Lun_File_str.find("%");
 	if (found != string::npos) {
-		sprintf(lun_file, CUSTOM_LUN_FILE, 0);
+		snprintf(lun_file, sizeof(lun_file), CUSTOM_LUN_FILE, 0);
 		Lun_File_str = lun_file;
 	}
 	if (!TWFunc::Path_Exists(Lun_File_str)) {
@@ -917,16 +917,16 @@ int DataManager::GetMagicValue(const string& varName, string& value)
 		if (current->tm_hour >= 12)
 		{
 			if (tw_military_time == 1)
-				sprintf(tmp, "%d:%02d", current->tm_hour, current->tm_min);
+				snprintf(tmp, sizeof(tmp), "%d:%02d", current->tm_hour, current->tm_min);
 			else
-				sprintf(tmp, "%d:%02d PM", current->tm_hour == 12 ? 12 : current->tm_hour - 12, current->tm_min);
+				snprintf(tmp, sizeof(tmp), "%d:%02d PM", current->tm_hour == 12 ? 12 : current->tm_hour - 12, current->tm_min);
 		}
 		else
 		{
 			if (tw_military_time == 1)
-				sprintf(tmp, "%d:%02d", current->tm_hour, current->tm_min);
+				snprintf(tmp, sizeof(tmp), "%d:%02d", current->tm_hour, current->tm_min);
 			else
-				sprintf(tmp, "%d:%02d AM", current->tm_hour == 0 ? 12 : current->tm_hour, current->tm_min);
+				snprintf(tmp, sizeof(tmp), "%d:%02d AM", current->tm_hour == 0 ? 12 : current->tm_hour, current->tm_min);
 		}
 		value = tmp;
 		return 0;
@@ -1008,7 +1008,7 @@ int DataManager::GetMagicValue(const string& varName, string& value)
 			nextSecCheck = curTime.tv_sec + 60;
 		}
 
-		sprintf(tmp, "%i%%%c", lastVal, charging);
+		snprintf(tmp, sizeof(tmp), "%i%%%c", lastVal, charging);
 		value = tmp;
 		return 0;
 	}
@@ -1067,8 +1067,8 @@ void DataManager::ReadSettingsFile(void)
 
 	memset(mkdir_path, 0, sizeof(mkdir_path));
 	memset(settings_file, 0, sizeof(settings_file));
-	sprintf(mkdir_path, "%s/TWRP", GetSettingsStoragePath().c_str());
-	sprintf(settings_file, "%s/.twrps", mkdir_path);
+	snprintf(mkdir_path, sizeof(mkdir_path), "%s/TWRP", GetSettingsStoragePath().c_str());
+	snprintf(settings_file, sizeof(settings_file), "%s/.twrps", mkdir_path);
 
 	if (!PartitionManager.Mount_Settings_Storage(false))
 	{

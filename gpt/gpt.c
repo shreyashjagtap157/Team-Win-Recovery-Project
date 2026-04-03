@@ -617,7 +617,7 @@ void guid_to_ascii(const char *guid, char *s)
 	memcpy(&p3, guid + 6, 2);
 	memcpy(p4, guid + 8, 8);
 
-	sprintf(s, "%08x%04x%04x%02x%02x%02x%02x%02x%02x%02x%02x",
+	snprintf(s, 33, "%08x%04x%04x%02x%02x%02x%02x%02x%02x%02x%02x",
 		p1, p2, p3, p4[0], p4[1],
 		p4[2], p4[3], p4[4], p4[5], p4[6], p4[7]);
 }

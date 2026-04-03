@@ -88,7 +88,7 @@ static void kill_adbd() {
 
       if (ret == 1) {
         char cmdpath[PATH_MAX];
-        sprintf(cmdpath, "/proc/%d/cmdline", pid);
+        snprintf(cmdpath, sizeof(cmdpath), "/proc/%d/cmdline", pid);
 
         FILE* file = fopen(cmdpath, "r");
         size_t task_size = PATH_MAX;

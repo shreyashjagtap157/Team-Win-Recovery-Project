@@ -51,8 +51,8 @@ static bool wait_for_device(const std::string& blk_device, std::string* err) {
     ret = stat(blk_device.c_str(), &buf);
     if (ret == -1) {
       char buffer[2048];
-      sprintf(buffer, "failed to stat %s try %d: %s\n",
-                                          blk_device.c_str(), tries, strerror(errno));
+      snprintf(buffer, sizeof(buffer), "failed to stat %s try %d: %s\n",
+                  blk_device.c_str(), tries, strerror(errno));
       *err += buffer;
       /*
       *err += android::base::StringPrintf("failed to stat %s try %d: %s\n",
