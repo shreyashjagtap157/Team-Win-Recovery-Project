@@ -69,7 +69,8 @@ void MtpPacket::dump() {
 	char* bufptr = buffer;
 
 	for (size_t i = 0; i < mPacketSize; i++) {
-		sprintf(bufptr, "%02X ", mBuffer[i]);
+		size_t rem = sizeof(buffer) - (bufptr - buffer);
+		snprintf(bufptr, rem, "%02X ", mBuffer[i]);
 		bufptr += strlen(bufptr);
 		if (i % DUMP_BYTES_PER_ROW == (DUMP_BYTES_PER_ROW - 1)) {
 			MTPD("%s", buffer);

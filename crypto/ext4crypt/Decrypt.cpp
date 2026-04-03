@@ -72,6 +72,8 @@ extern "C" {
 #endif
 #include "HashPassword.h"
 
+#include "ext4crypt_tar.h"
+
 #include <android-base/file.h>
 
 // Store main DE raw ref / policy
@@ -91,17 +93,17 @@ static bool lookup_ref_key_internal(std::map<userid_t, std::string>& key_map, co
 
 extern "C" bool lookup_ref_key(const char* policy, char* policy_type) {
     userid_t user_id = 0;
-    if (strncmp(de_raw_ref.c_str(), policy, de_raw_ref.size()) == 0) {
-        strcpy(policy_type, "1DK");
-        return true;
-    }
-    if (!lookup_ref_key_internal(s_de_key_raw_refs, policy, &user_id)) {
-        if (!lookup_ref_key_internal(s_ce_key_raw_refs, policy, &user_id)) {
-            return false;
+	if (strncmp(de_raw_ref.c_str(), policy, de_raw_ref.size()) == 0) {
+		snprintf(policy_type, EXT4_KEY_DESCRIPTOR_SIZE, "1DK");
+		return true;
+	}
+		if (!lookup_ref_key_internal(s_de_key_raw_refs, policy, &user_id)) {
+			if (!lookup_ref_key_internal(s_ce_key_raw_refs, policy, &user_id)) {
+				return false;
+			} else
+				snprintf(policy_type, EXT4_KEY_DESCRIPTOR_SIZE, "1CE%u", (unsigned)user_id);
 		} else
-		    sprintf(policy_type, "1CE%d", user_id);
-    } else
-        sprintf(policy_type, "1DE%d", user_id);
+			snprintf(policy_type, EXT4_KEY_DESCRIPTOR_SIZE, "1DE%u", (unsigned)user_id);
     return true;
 }
 
@@ -172,7 +174,7 @@ bool Decrypt_DE() {
 	char hex[in.size() * 2 + 1];
 	unsigned int index;
 	for (index = 0; index < in.size(); index++)
-		sprintf(&hex[2 * index], "%02X", buf[index]);
+		snprintf(&hex[2 * index], 3, "%02X", buf[index]);
 	printf("%s", hex);
 }
 
@@ -180,7 +182,7 @@ void output_hex(const char* buf, const int size) {
 	char hex[size * 2 + 1];
 	int index;
 	for (index = 0; index < size; index++)
-		sprintf(&hex[2 * index], "%02X", buf[index]);
+		snprintf(&hex[2 * index], 3, "%02X", buf[index]);
 	printf("%s", hex);
 }
 
@@ -188,7 +190,7 @@ void output_hex(const unsigned char* buf, const int size) {
 	char hex[size * 2 + 1];
 	int index;
 	for (index = 0; index < size; index++)
-		sprintf(&hex[2 * index], "%02X", buf[index]);
+		snprintf(&hex[2 * index], 3, "%02X", buf[index]);
 	printf("%s", hex);
 }
 
@@ -196,7 +198,7 @@ void output_hex(std::vector<uint8_t>* vec) {
 	char hex[3];
 	unsigned int index;
 	for (index = 0; index < vec->size(); index++) {
-		sprintf(&hex[0], "%02X", vec->at(index));
+		snprintf(&hex[0], 3, "%02X", vec->at(index));
 		printf("%s", hex);
 	}
 }*/
@@ -380,8 +382,8 @@ static void kill_keystore() {
             int ret = sscanf(de->d_name, "%d", &pid);
 
             if (ret == 1) {
-                char cmdpath[PATH_MAX];
-                sprintf(cmdpath, "/proc/%d/cmdline", pid);
+				char cmdpath[PATH_MAX];
+				snprintf(cmdpath, sizeof(cmdpath), "/proc/%d/cmdline", pid);
 
                 FILE* file = fopen(cmdpath, "r");
                 size_t task_size = PATH_MAX;
@@ -449,9 +451,9 @@ namespace keystore {
  * to pass the keystore permission checks. */
 bool Find_Keystore_Alias_SubID_And_Prep_Files(const userid_t user_id, std::string& keystoreid) {
 	char path_c[PATH_MAX];
-	sprintf(path_c, "/data/misc/keystore/user_%d", user_id);
+	snprintf(path_c, sizeof(path_c), "/data/misc/keystore/user_%d", user_id);
 	char user_dir[PATH_MAX];
-	sprintf(user_dir, "user_%d", user_id);
+	snprintf(user_dir, sizeof(user_dir), "user_%d", user_id);
 	std::string source_path = "/data/misc/keystore/";
 	source_path += user_dir;
 
@@ -942,7 +944,7 @@ bool Decrypt_User_Synth_Pass(const userid_t user_id, const std::string& Password
 	else
 		flags = FLAG_STORAGE_CE;
 	char spblob_path_char[PATH_MAX];
-	sprintf(spblob_path_char, "/data/system_de/%d/spblob/", user_id);
+	snprintf(spblob_path_char, sizeof(spblob_path_char), "/data/system_de/%d/spblob/", user_id);
 	std::string spblob_path = spblob_path_char;
 	long handle = 0;
 	std::string handle_str;
@@ -1116,7 +1118,7 @@ bool Decrypt_User_Synth_Pass(const userid_t user_id, const std::string& Password
 int Get_Password_Type(const userid_t user_id, std::string& filename) {
 	struct stat st;
 	char spblob_path_char[PATH_MAX];
-	sprintf(spblob_path_char, "/data/system_de/%d/spblob/", user_id);
+	snprintf(spblob_path_char, sizeof(spblob_path_char), "/data/system_de/%d/spblob/", user_id);
 	if (stat(spblob_path_char, &st) == 0) {
 #ifdef HAVE_SYNTH_PWD_SUPPORT
 		printf("Using synthetic password method\n");
@@ -1147,7 +1149,7 @@ int Get_Password_Type(const userid_t user_id, std::string& filename) {
 		path = "/data/system/";
 	} else {
 		char user_id_str[5];
-		sprintf(user_id_str, "%i", user_id);
+		snprintf(user_id_str, sizeof(user_id_str), "%i", user_id);
 		path = "/data/system/users/";
 		path += user_id_str;
 		path += "/";
@@ -1264,8 +1266,8 @@ bool Decrypt_User(const userid_t user_id, const std::string& Password) {
 	char token_hex[(auth_token_len*2)+1];
 	token_hex[(auth_token_len*2)] = 0;
 	uint32_t i;
-	for (i=0;i<auth_token_len;i++) {
-		sprintf(&token_hex[2*i], "%02X", auth_token[i]);
+	for (i = 0; i < auth_token_len; i++) {
+		snprintf(&token_hex[2*i], 3, "%02X", auth_token[i]);
 	}
 	// The secret is "Android FBE credential hash" plus appended 0x00 to reach 128 bytes then append the user's password then feed that to sha512sum
 	std::string secret = HashPassword(Password);

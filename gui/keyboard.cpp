@@ -171,7 +171,7 @@ GUIKeyboard::GUIKeyboard(xml_node<>* node)
 
 
 				// PROCESS LONG PRESS INFO IF EXISTS
-				sprintf(longpress, "long%02i", keyindex);
+				snprintf(longpress, sizeof(longpress), "long%02i", keyindex);
 				attr = keyrow->first_attribute(longpress);
 				if (attr) {
 					const char* keyinfo = attr->value();
@@ -185,7 +185,7 @@ GUIKeyboard::GUIKeyboard(xml_node<>* node)
 						LOGERR("Invalid long press key info on layout%i, row%i, long%02i.\n", layoutindex, rowindex, keyindex);
 				}
 				keyindex++;
-				sprintf(key, "key%02i", keyindex);
+				snprintf(key, sizeof(key), "key%02i", keyindex);
 				attr = keyrow->first_attribute(key);
 			}
 			rowindex++;

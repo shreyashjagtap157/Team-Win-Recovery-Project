@@ -408,7 +408,7 @@ bool TWPartition::Process_Fstab_Line(const char *fstab_line, bool Display_Error,
 	if (Mount_Point == "auto") {
 		Mount_Point = "/auto";
 		char autoi[5];
-		sprintf(autoi, "%i", auto_index);
+		snprintf(autoi, sizeof(autoi), "%i", auto_index);
 		Mount_Point += autoi;
 		Backup_Path = Mount_Point;
 		Storage_Path = Mount_Point;
@@ -1162,7 +1162,7 @@ bool TWPartition::Find_MTD_Block_Device(string MTD_Name) {
 			// Strip off the trailing : from the device
 			device[strlen(device)-1] = '\0';
 			if (sscanf(device,"mtd%d", &deviceId) == 1) {
-				sprintf(device, "/dev/block/mtdblock%d", deviceId);
+					snprintf(device, sizeof(device), "/dev/block/mtdblock%d", deviceId);
 				Primary_Block_Device = device;
 				fclose(fp);
 				return true;
@@ -1207,7 +1207,7 @@ bool TWPartition::Get_Size_Via_df(bool Display_Error) {
 		return false;
 
 	min_len = Actual_Block_Device.size() + 2;
-	sprintf(command, "df %s > /tmp/dfoutput.txt", Mount_Point.c_str());
+		snprintf(command, sizeof(command), "df %s > /tmp/dfoutput.txt", Mount_Point.c_str());
 	TWFunc::Exec_Cmd(command);
 	fp = fopen("/tmp/dfoutput.txt", "rt");
 	if (fp == NULL) {
@@ -1232,7 +1232,7 @@ bool TWPartition::Get_Size_Via_df(bool Display_Error) {
 		} else {
 			// The device block string is so long that the df information is on the next line
 			int space_count = 0;
-			sprintf(tmpString, "/dev/block/%s", Actual_Block_Device.c_str());
+					snprintf(tmpString, sizeof(tmpString), "/dev/block/%s", Actual_Block_Device.c_str());
 			while (tmpString[space_count] == 32)
 				space_count++;
 			sscanf(line + space_count, "%lu %lu %lu", &blocks, &used, &available);
@@ -1799,7 +1799,7 @@ bool TWPartition::Resize() {
 				Block_Count = ((unsigned long long)(Length) / 1024LLU);
 			}
 			char temp[256];
-			sprintf(temp, "%llu", Block_Count);
+			snprintf(temp, sizeof(temp), "%llu", Block_Count);
 			command += " ";
 			command += temp;
 			command += "K";
@@ -2085,7 +2085,7 @@ bool TWPartition::Wipe_EXT4() {
 		if (!Is_Decrypted && Length != 0) {
 			// Only use length if we're not decrypted
 			char len[32];
-			sprintf(len, "%i", Length);
+			snprintf(len, sizeof(len), "%i", Length);
 			Command += " -l ";
 			Command += len;
 		}
@@ -2223,7 +2223,7 @@ bool TWPartition::Wipe_F2FS() {
 			int mod_length = Length;
 			if (Length < 0)
 				mod_length *= -1;
-			sprintf(len, "%i", mod_length);
+			snprintf(len, sizeof(len), "%i", mod_length);
 			command += " -r ";
 			command += len;
 		}
@@ -2739,11 +2739,11 @@ bool TWPartition::Find_Wildcard_Block_Devices(const string& Device) {
 		if (PartitionManager.Find_Partition_By_Block_Device(item))
 			continue;
 		TWPartition *part = new TWPartition;
-		char buffer[MAX_FSTAB_LINE_LENGTH];
-		sprintf(buffer, "%s %s-%i auto defaults defaults", item.c_str(), Mount_Point.c_str(), ++mount_point_index);
+			char buffer[MAX_FSTAB_LINE_LENGTH];
+			snprintf(buffer, sizeof(buffer), "%s %s-%i auto defaults defaults", item.c_str(), Mount_Point.c_str(), ++mount_point_index);
 		part->Process_Fstab_Line(buffer, false, NULL);
 		char display[MAX_FSTAB_LINE_LENGTH];
-		sprintf(display, "%s %i", Storage_Name.c_str(), mount_point_index);
+			snprintf(display, sizeof(display), "%s %i", Storage_Name.c_str(), mount_point_index);
 		part->Storage_Name = display;
 		part->Display_Name = display;
 		part->Primary_Block_Device = item;

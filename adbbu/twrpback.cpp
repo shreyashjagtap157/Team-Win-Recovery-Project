@@ -545,7 +545,7 @@ bool twrpback::restore(void) {
 	}
 
 	memset(operation, 0, sizeof(operation));
-	sprintf(operation, "adbrestore");
+	snprintf(operation, sizeof(operation), "adbrestore");
 	if (write(write_fd, operation, sizeof(operation)) != sizeof(operation)) {
 		adblogwrite("Unable to write to TW_ADB_FIFO\n");
 		close_restore_fds();

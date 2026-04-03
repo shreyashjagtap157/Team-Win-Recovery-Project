@@ -2783,7 +2783,7 @@ int fuse_req_getgroups(fuse_req_t req, int size, gid_t list[])
 	unsigned long pid = req->ctx.pid;
 	char *s;
 
-	sprintf(path, "/proc/%lu/task/%lu/status", pid, pid);
+	snprintf(path, sizeof(path), "/proc/%lu/task/%lu/status", pid, pid);
 
 retry:
 	buf = malloc(bufsize);
@@ -2932,7 +2932,7 @@ int fuse_sync_compat_args(struct fuse_args *args)
 	if (conf.set_max_read) {
 		char tmpbuf[64];
 
-		sprintf(tmpbuf, "-omax_readahead=%u", conf.max_read);
+		snprintf(tmpbuf, sizeof(tmpbuf), "-omax_readahead=%u", conf.max_read);
 		if (fuse_opt_insert_arg(args, 1, tmpbuf) == -1)
 			return -1;
 	}

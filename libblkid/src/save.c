@@ -128,9 +128,9 @@ int blkid_flush_cache(blkid_cache cache)
 	 */
 	if (ret == 0 && S_ISREG(st.st_mode)) {
 		tmp = malloc(strlen(filename) + 8);
-		if (tmp) {
-			sprintf(tmp, "%s-XXXXXX", filename);
-			fd = mkstemp(tmp);
+            if (tmp) {
+            	snprintf(tmp, strlen(filename) + 8, "%s-XXXXXX", filename);
+            	fd = mkstemp(tmp);
 			if (fd >= 0) {
 				if (fchmod(fd, 0644) != 0)
 					DBG(SAVE, ul_debug("%s: fchmod failed", filename));
@@ -180,7 +180,7 @@ int blkid_flush_cache(blkid_cache cache)
 
 			backup = malloc(strlen(filename) + 5);
 			if (backup) {
-				sprintf(backup, "%s.old", filename);
+				snprintf(backup, strlen(filename) + 5, "%s.old", filename);
 				unlink(backup);
 				if (link(filename, backup)) {
 					DBG(SAVE, ul_debug("can't link %s to %s",

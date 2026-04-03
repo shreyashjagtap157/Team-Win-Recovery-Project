@@ -269,7 +269,7 @@ static int fuse_load_so_module(const char *module)
 		fprintf(stderr, "fuse: memory allocation failed\n");
 		return -1;
 	}
-	sprintf(soname, "libfusemod_%s.so", module);
+	snprintf(soname, strlen(module) + 64, "libfusemod_%s.so", module);
 	res = fuse_load_so_name(soname);
 	free(soname);
 	return res;

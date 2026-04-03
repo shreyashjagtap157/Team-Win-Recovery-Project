@@ -1338,10 +1338,11 @@ static int gpt_entry_attrs_to_string(struct gpt_entry *e, char **res)
 
 	/* Note that sizeof() is correct here, we need separators between
 	 * the strings so also count \0 is correct */
-	*res = calloc(1, sizeof(GPT_ATTRSTR_NOBLOCK) +
+	size_t bufsize = sizeof(GPT_ATTRSTR_NOBLOCK) +
 			 sizeof(GPT_ATTRSTR_REQ) +
 			 sizeof(GPT_ATTRSTR_LEGACY) +
-			 sizeof("GUID:") + (GPT_ATTRBIT_GUID_COUNT * 3));
+			 sizeof("GUID:") + (GPT_ATTRBIT_GUID_COUNT * 3);
+	*res = calloc(1, bufsize);
 	if (!*res)
 		return -errno;
 
@@ -1369,11 +1370,11 @@ static int gpt_entry_attrs_to_string(struct gpt_entry *e, char **res)
 		if (!isset(bits, n))
 			continue;
 		if (!count) {
-			if (p > *res)
-				*p++ = ' ';
-			p += sprintf(p, "GUID:%u", n);
+				if (p > *res)
+					*p++ = ' ';
+				p += snprintf(p, bufsize - (p - *res), "GUID:%u", n);
 		} else
-			p += sprintf(p, ",%u", n);
+				p += snprintf(p, bufsize - (p - *res), ",%u", n);
 		count++;
 	}
 

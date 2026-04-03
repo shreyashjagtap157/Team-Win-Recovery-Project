@@ -46,10 +46,10 @@ static void  dump_hex( const unsigned char*  ptr, size_t  len )
     if (len2 > MAX_DUMP_HEX_LEN) len2 = MAX_DUMP_HEX_LEN;
 
     for (nn = 0; nn < len2; nn++) {
-        sprintf(pb, "%02x", ptr[nn]);
+        snprintf(pb, 3, "%02x", ptr[nn]);
         pb += 2;
     }
-    sprintf(pb++, " ");
+    *pb++ = ' ';
 
     for (nn = 0; nn < len2; nn++) {
         int  c = ptr[nn];

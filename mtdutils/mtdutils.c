@@ -208,7 +208,7 @@ mtd_mount_partition(const MtdPartition *partition, const char *mount_point,
     char devname[64];
     int rv = -1;
 
-    sprintf(devname, "/dev/block/mtdblock%d", partition->device_index);
+    snprintf(devname, sizeof(devname), "/dev/block/mtdblock%d", partition->device_index);
     if (!read_only) {
         rv = mount(devname, mount_point, filesystem, flags, NULL);
     }
@@ -250,7 +250,7 @@ mtd_partition_info(const MtdPartition *partition,
         size_t *total_size, size_t *erase_size, size_t *write_size)
 {
     char mtddevname[32];
-    sprintf(mtddevname, "/dev/mtd/mtd%d", partition->device_index);
+    snprintf(mtddevname, sizeof(mtddevname), "/dev/mtd/mtd%d", partition->device_index);
     int fd = open(mtddevname, O_RDONLY);
     if (fd < 0) return -1;
 
@@ -277,7 +277,7 @@ MtdReadContext *mtd_read_partition(const MtdPartition *partition)
     }
 
     char mtddevname[32];
-    sprintf(mtddevname, "/dev/mtd/mtd%d", partition->device_index);
+    snprintf(mtddevname, sizeof(mtddevname), "/dev/mtd/mtd%d", partition->device_index);
     ctx->fd = open(mtddevname, O_RDONLY);
     if (ctx->fd < 0) {
         free(ctx->buffer);
@@ -392,7 +392,7 @@ MtdWriteContext *mtd_write_partition(const MtdPartition *partition)
     }
 
     char mtddevname[32];
-    sprintf(mtddevname, "/dev/mtd/mtd%d", partition->device_index);
+    snprintf(mtddevname, sizeof(mtddevname), "/dev/mtd/mtd%d", partition->device_index);
     ctx->fd = open(mtddevname, O_RDWR);
     if (ctx->fd < 0) {
         free(ctx->buffer);
@@ -800,6 +800,6 @@ int cmd_mtd_get_partition_device(const char *partition, char *device)
     const MtdPartition *p = mtd_find_partition_by_name(partition);
     if (p == NULL)
         return -1;
-    sprintf(device, "/dev/block/mtdblock%d", p->device_index);
+    snprintf(device, sizeof(device), "/dev/block/mtdblock%d", p->device_index);
     return 0;
 }

@@ -219,7 +219,7 @@ int OpenRecoveryScript::run_script_file(void) {
 						if (PartitionManager.Is_Mounted_By_Path(Storage_List.at(i).Mount_Point)) {
 							DataManager::SetValue("tw_storage_path", Storage_List.at(i).Mount_Point);
 							DataManager::GetValue(TW_BACKUPS_FOLDER_VAR, folder_var);
-							sprintf(backup_folder, "%s/%s", folder_var.c_str(), folder_path);
+							snprintf(backup_folder, sizeof(backup_folder), "%s/%s", folder_var.c_str(), folder_path);
 							if (TWFunc::Path_Exists(backup_folder)) {
 								strcpy(folder_path, backup_folder);
 								break;

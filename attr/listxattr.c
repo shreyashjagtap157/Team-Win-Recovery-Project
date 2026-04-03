@@ -139,7 +139,7 @@ void dumpmem (const void *mem, unsigned int n)
 	} else {
 		char hex[(n * 2) + 1];
 		for(i = 0; i < n; i++, c++)
-			sprintf(hex + (i * 2), "%02X", *c);
+			snprintf(&hex[i * 2], 3, "%02X", *c);
 		hex[n] = 0;
 		printf("0x%s", hex);
 		return;

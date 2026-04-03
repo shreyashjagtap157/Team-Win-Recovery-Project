@@ -346,16 +346,26 @@ tar_extract_hardlink(TAR * t, const char *realname, const char *prefix)
 		linktgt = th_get_linkname(t);
 
 	newtgt = strdup(linktgt);
-	sprintf(linktgt, "%s/%s", prefix, newtgt);
+	if (!newtgt)
+		return -1;
+	size_t need = strlen(prefix) + 1 + strlen(newtgt) + 1;
+	char *combined = (char*)malloc(need);
+	if (!combined) {
+		free(newtgt);
+		return -1;
+	}
+	snprintf(combined, need, "%s/%s", prefix, newtgt);
+	free(newtgt);
 
-	printf("  ==> extracting: %s (link to %s)\n", filename, linktgt);
+	printf("  ==> extracting: %s (link to %s)\n", filename, combined);
 
-	if (link(linktgt, filename) == -1)
+	if (link(combined, filename) == -1)
 	{
 		fprintf(stderr, "tar_extract_hardlink(): failed restore of hardlink '%s' but returning as if nothing bad happened\n", filename);
+		free(combined);
 		return 0; // Used to be -1
 	}
-
+	free(combined);
 	return 0;
 }
 

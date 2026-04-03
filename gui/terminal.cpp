@@ -657,7 +657,7 @@ private:
 		if (ctlseq == "6n") {
 			// CPR - cursor position report
 			char answer[20];
-			sprintf(answer, "\e[%d;%dR", cursorY, cursorX);
+			snprintf(answer, sizeof(answer), "\e[%d;%dR", cursorY, cursorX);
 			pty.write(answer, strlen(answer));
 			return;
 		}

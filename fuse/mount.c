@@ -478,9 +478,10 @@ static int fuse_mount_sys(const char *mnt, struct mount_opts *mo,
 	if (res == -1)
 		goto out_close;
 
-	source = malloc((mo->fsname ? strlen(mo->fsname) : 0) +
-			(mo->subtype ? strlen(mo->subtype) : 0) +
-			strlen(devname) + 32);
+	    size_t source_size = (mo->fsname ? strlen(mo->fsname) : 0) +
+		    (mo->subtype ? strlen(mo->subtype) : 0) +
+		    strlen(devname) + 32;
+	    source = malloc(source_size);
 
 	type = malloc((mo->subtype ? strlen(mo->subtype) : 0) + 32);
 	if (!type || !source) {
@@ -502,7 +503,7 @@ static int fuse_mount_sys(const char *mnt, struct mount_opts *mo,
 		strcpy(type, mo->blkdev ? "fuseblk" : "fuse");
 		if (mo->fsname) {
 			if (!mo->blkdev)
-				sprintf(source, "%s#%s", mo->subtype,
+				snprintf(source, source_size, "%s#%s", mo->subtype,
 					mo->fsname);
 		} else {
 			strcpy(source, type);

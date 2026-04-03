@@ -77,16 +77,16 @@ mmc_partition_name (MmcPartition *mbr, unsigned int type) {
     {
         char name[64];
         case MMC_BOOT_TYPE:
-            sprintf(name,"boot");
+            snprintf(name, sizeof(name), "boot");
             mbr->name = strdup(name);
             break;
         case MMC_RECOVERY_TYPE:
-            sprintf(name,"recovery");
+            snprintf(name, sizeof(name), "recovery");
             mbr->name = strdup(name);
             break;
         case MMC_EXT3_TYPE:
             if (strcmp("NONE", ext3_partitions[ext3_count])) {
-                strcpy((char *)name,(const char *)ext3_partitions[ext3_count]);
+                snprintf(name, sizeof(name), "%s", ext3_partitions[ext3_count]);
                 mbr->name = strdup(name);
                 ext3_count++;
             }
@@ -155,7 +155,7 @@ mmc_read_mbr (const char *device, MmcPartition *mbr) {
         mmc_partition_name(&mbr[mmc_partition_count], \
                         mbr[mmc_partition_count].dtype);
 
-        sprintf(device_index, "%sp%d", device, (mmc_partition_count+1));
+            snprintf(device_index, sizeof(device_index), "%sp%d", device, (mmc_partition_count + 1));
         mbr[mmc_partition_count].device_index = strdup(device_index);
 
         mmc_partition_count++;
@@ -199,7 +199,7 @@ mmc_read_mbr (const char *device, MmcPartition *mbr) {
         mmc_partition_name(&mbr[mmc_partition_count], \
                         mbr[mmc_partition_count].dtype);
 
-        sprintf(device_index, "%sp%d", device, (mmc_partition_count+1));
+            snprintf(device_index, sizeof(device_index), "%sp%d", device, (mmc_partition_count + 1));
         mbr[mmc_partition_count].device_index = strdup(device_index);
 
         mmc_partition_count++;

@@ -334,7 +334,8 @@ int GUISliderValue::Render(void)
 
 	if (mValueStr && mShowCurr)
 	{
-		sprintf(mValueStr, "%d", mValue);
+		int maxLen = std::max(strlen(mMinStr.c_str()), strlen(mMaxStr.c_str()));
+		snprintf(mValueStr, (size_t)maxLen + 1, "%d", mValue);
 		int textW = measureText(mValueStr);
 		gr_textEx_scaleW(mRenderX + (mRenderW/2 - textW/2), mSliderY+mSliderH, mValueStr, fontResource, mRenderW, TOP_LEFT, 0);
 	}

@@ -803,7 +803,7 @@ string TWFunc::Get_Current_Date() {
 	time_t seconds = time(0);
 	struct tm *t = localtime(&seconds);
 	char timestamp[255];
-	sprintf(timestamp,"%04d-%02d-%02d--%02d-%02d-%02d",t->tm_year+1900,t->tm_mon+1,t->tm_mday,t->tm_hour,t->tm_min,t->tm_sec);
+	snprintf(timestamp, sizeof(timestamp), "%04d-%02d-%02d--%02d-%02d-%02d", t->tm_year+1900, t->tm_mon+1, t->tm_mday, t->tm_hour, t->tm_min, t->tm_sec);
 	Current_Date = timestamp;
 	return Current_Date;
 }

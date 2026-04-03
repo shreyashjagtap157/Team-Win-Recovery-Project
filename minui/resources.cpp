@@ -99,7 +99,7 @@ class PngHandler {
 
 PngHandler::PngHandler(const std::string& name) : error_code_(0), png_fp_(nullptr, fclose) {
   char res_path[PATH_MAX];
-  sprintf(res_path, "/res/images/%s.png", name.c_str());
+  snprintf(res_path, sizeof(res_path), "/res/images/%s.png", name.c_str());
   //std::string res_path = sprintf("/res/images/%s.png", name.c_str());
   png_fp_.reset(fopen(res_path, "rbe"));
   if (!png_fp_) {

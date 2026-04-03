@@ -77,7 +77,7 @@ static int switch_to_legacy_properties()
 		char tmp[32];
 		int propfd, propsz;
 		legacy_get_property_workspace(&propfd, &propsz);
-		sprintf(tmp, "%d,%d", dup(propfd), propsz);
+		snprintf(tmp, sizeof(tmp), "%d,%d", dup(propfd), propsz);
 		setenv("ANDROID_PROPERTY_WORKSPACE", tmp, 1);
 		legacy_props_env_initd = true;
 	}

@@ -611,7 +611,7 @@ int TWPartitionManager::Check_Backup_Name(bool Display_Error) {
 	// Check to make sure that a backup with this name doesn't already exist
 	DataManager::GetValue(TW_BACKUPS_FOLDER_VAR, Backup_Loc);
 	strcpy(backup_loc, Backup_Loc.c_str());
-	sprintf(tw_image_dir,"%s/%s", backup_loc, Backup_Name.c_str());
+	snprintf(tw_image_dir, sizeof(tw_image_dir), "%s/%s", backup_loc, Backup_Name.c_str());
 	if (TWFunc::Path_Exists(tw_image_dir)) {
 		if (Display_Error)
 			gui_err("backup_name_exists=A backup with that name already exists!");
@@ -1763,14 +1763,14 @@ int TWPartitionManager::usb_storage_enable(void) {
 	string Lun_File_str = CUSTOM_LUN_FILE;
 	size_t found = Lun_File_str.find("%");
 	if (found != string::npos) {
-		sprintf(lun_file, CUSTOM_LUN_FILE, 1);
+		snprintf(lun_file, sizeof(lun_file), CUSTOM_LUN_FILE, 1);
 		if (TWFunc::Path_Exists(lun_file))
 			has_multiple_lun = true;
 	}
 	mtp_was_enabled = TWFunc::Toggle_MTP(false); // Must disable MTP for USB Storage
 	if (!has_multiple_lun) {
 		LOGINFO("Device doesn't have multiple lun files, mount current storage\n");
-		sprintf(lun_file, CUSTOM_LUN_FILE, 0);
+		snprintf(lun_file, sizeof(lun_file), CUSTOM_LUN_FILE, 0);
 		if (TWFunc::Get_Root_Path(DataManager::GetCurrentStoragePath()) == "/data") {
 			TWPartition* Mount = Find_Next_Storage("", true);
 			if (Mount) {
@@ -1788,13 +1788,13 @@ int TWPartitionManager::usb_storage_enable(void) {
 		LOGINFO("Device has multiple lun files\n");
 		TWPartition* Mount1;
 		TWPartition* Mount2;
-		sprintf(lun_file, CUSTOM_LUN_FILE, 0);
+			snprintf(lun_file, sizeof(lun_file), CUSTOM_LUN_FILE, 0);
 		Mount1 = Find_Next_Storage("", true);
 		if (Mount1) {
 			if (!Open_Lun_File(Mount1->Mount_Point, lun_file)) {
 				goto error_handle;
 			}
-			sprintf(lun_file, CUSTOM_LUN_FILE, 1);
+			snprintf(lun_file, sizeof(lun_file), CUSTOM_LUN_FILE, 1);
 			Mount2 = Find_Next_Storage(Mount1->Mount_Point, true);
 			if (Mount2 && Mount2->Mount_Point != Mount1->Mount_Point) {
 				Open_Lun_File(Mount2->Mount_Point, lun_file);
@@ -1820,7 +1820,7 @@ int TWPartitionManager::usb_storage_disable(void) {
 	string str = ch;
 
 	for (index=0; index<2; index++) {
-		sprintf(lun_file, CUSTOM_LUN_FILE, index);
+		snprintf(lun_file, sizeof(lun_file), CUSTOM_LUN_FILE, index);
 		ret = TWFunc::write_to_file(lun_file, str);
 		if (ret < 0) {
 			break;
@@ -1923,7 +1923,7 @@ int TWPartitionManager::Partition_SDCard(void) {
 		fat_str = "-0";
 	} else {
 		memset(temp, 0, sizeof(temp));
-		sprintf(temp, "%i", fat_size);
+		snprintf(temp, sizeof(temp), "%i", fat_size);
 		fat_str = temp;
 		fat_str += "MB";
 	}
@@ -1931,7 +1931,7 @@ int TWPartitionManager::Partition_SDCard(void) {
 		ext_str = "-0";
 	} else {
 		memset(temp, 0, sizeof(temp));
-		sprintf(temp, "%i", ext);
+		snprintf(temp, sizeof(temp), "%i", ext);
 		ext_str = "+";
 		ext_str += temp;
 		ext_str += "MB";
@@ -2046,7 +2046,7 @@ void TWPartitionManager::Get_Partition_List(string ListType, std::vector<Partiti
 		for (iter = Partitions.begin(); iter != Partitions.end(); iter++) {
 			if ((*iter)->Is_Storage) {
 				struct PartitionList part;
-				sprintf(free_space, "%llu", (*iter)->Free / 1024 / 1024);
+				snprintf(free_space, sizeof(free_space), "%llu", (*iter)->Free / 1024 / 1024);
 				part.Display_Name = (*iter)->Storage_Name + " (";
 				part.Display_Name += free_space;
 				part.Display_Name += "MB)";
@@ -2073,7 +2073,7 @@ void TWPartitionManager::Get_Partition_List(string ListType, std::vector<Partiti
 							Backup_Size += (*subpart)->Backup_Size;
 					}
 				}
-				sprintf(backup_size, "%llu", Backup_Size / 1024 / 1024);
+				snprintf(backup_size, sizeof(backup_size), "%llu", Backup_Size / 1024 / 1024);
 				part.Display_Name = (*iter)->Backup_Display_Name + " (";
 				part.Display_Name += backup_size;
 				part.Display_Name += "MB)";

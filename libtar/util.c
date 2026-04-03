@@ -182,7 +182,7 @@ void int_to_oct(int64_t num, char *oct, size_t octlen)
 	char tmp[sizeof(num)*3 + 1];
 	int olen;
 
-	olen = sprintf(tmp, "%0*llo", (int)octlen, (long long)num);
+	olen = snprintf(tmp, sizeof(tmp), "%0*llo", (int)octlen, (long long)num);
 	memcpy(oct, tmp + olen - octlen + 1, octlen);
 }
 

@@ -60,7 +60,7 @@ void setproctitle (const char *prog, const char *txt)
 	if (strlen(prog) + strlen(txt) + 5 > SPT_BUFSIZE)
 		return;
 
-	sprintf(buf, "%s -- %s", prog, txt);
+	snprintf(buf, sizeof(buf), "%s -- %s", prog, txt);
 
         i = strlen(buf);
         if (i > argv_lth - 2) {

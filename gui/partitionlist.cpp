@@ -253,7 +253,7 @@ void GUIPartitionList::NotifySelect(size_t item_selected)
 
 					if (update_size) {
 						char free_space[255];
-						sprintf(free_space, "%llu", Part->Free / 1024 / 1024);
+						snprintf(free_space, sizeof(free_space), "%llu", Part->Free / 1024 / 1024);
 						mList.at(item_selected).Display_Name = Part->Storage_Name + " (";
 						mList.at(item_selected).Display_Name += free_space;
 						mList.at(item_selected).Display_Name += "MB)";

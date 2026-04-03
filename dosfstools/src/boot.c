@@ -176,7 +176,7 @@ static void check_backup_boot(DOS_FS * fs, struct boot_sector *b, int lss)
 	for (p = (uint8_t *) b, q = (uint8_t *) & b2, i = 0; i < sizeof(b2);
 	     ++p, ++q, ++i) {
 	    if (*p != *q) {
-		sprintf(buf, "%s%u:%02x/%02x", first ? "" : ", ",
+		snprintf(buf, sizeof(buf), "%s%u:%02x/%02x", first ? "" : ", ",
 			(unsigned)(p - (uint8_t *) b), *p, *q);
 		if (pos + strlen(buf) > 78)
 		    printf("\n  "), pos = 2;

@@ -177,7 +177,7 @@ int write_new_ramdisk(char *bootimage, char *newramdisk, unsigned long start_loc
 	printf("Writing new ramdisk length to offset table...\n");
 	fseek(oFile, offset_table, SEEK_SET);
 	char ramdisk_lens[20];
-	sprintf(ramdisk_lens, "%lu;\n\n", ramdisk_len);
+	snprintf(ramdisk_lens, sizeof(ramdisk_lens), "%lu;\n\n", ramdisk_len);
 	fwrite(ramdisk_lens, 1, strlen(ramdisk_lens), oFile);
 
 	fclose(bFile);
@@ -326,8 +326,8 @@ int main(int argc, char** argv) {
 			// Backup existing boot image
 			printf("Dumping boot image...\n");
 #ifdef INJECT_USE_TMP
-			sprintf(command, "dump_image %s /tmp/original_boot.img", boot_block_device);
-			system(command);
+				snprintf(command, sizeof(command), "dump_image %s /tmp/original_boot.img", boot_block_device);
+				system(command);
 			strcpy(boot_image, "/tmp/original_boot.img");
 
 			if (argc == 2)
@@ -336,8 +336,8 @@ int main(int argc, char** argv) {
 				strcpy(backup_image, argv[2]);
 #else
 			system("mount /cache");
-			sprintf(command, "dump_image %s /cache/original_boot.img", boot_block_device);
-			system(command);
+				snprintf(command, sizeof(command), "dump_image %s /cache/original_boot.img", boot_block_device);
+				system(command);
 			strcpy(boot_image, "/cache/original_boot.img");
 
 			if (argc == 2)
@@ -366,12 +366,12 @@ int main(int argc, char** argv) {
 			if (strcmp(argv[1], "-d") == 0 || strcmp(argv[1], "--dump") == 0) {
 				printf("Dumping boot image...\n");
 #ifdef INJECT_USE_TMP
-				sprintf(command, "dump_image %s /tmp/original_boot.img", boot_block_device);
+				snprintf(command, sizeof(command), "dump_image %s /tmp/original_boot.img", boot_block_device);
 				system(command);
 				strcpy(boot_image, "/tmp/original_boot.img");
 #else
 				system("mount /cache");
-				sprintf(command, "dump_image %s /cache/original_boot.img", boot_block_device);
+				snprintf(command, sizeof(command), "dump_image %s /cache/original_boot.img", boot_block_device);
 				system(command);
 				strcpy(boot_image, "/cache/original_boot.img");
 				delete_ind = -1;
@@ -403,9 +403,9 @@ int main(int argc, char** argv) {
 
 			if (argc >= 5 && (strcmp(argv[4], "-f") == 0 || strcmp(argv[4], "--flash") == 0)) {
 				printf("Flashing new image...\n");
-				sprintf(command, "erase_image %s", boot_block_device);
+				snprintf(command, sizeof(command), "erase_image %s", boot_block_device);
 				system(command);
-				sprintf(command, "flash_image %s %s", boot_block_device, argv[3]);
+				snprintf(command, sizeof(command), "flash_image %s %s", boot_block_device, argv[3]);
 				system(command);
 				printf("Flash complete.\n");
 			}

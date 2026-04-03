@@ -89,7 +89,7 @@ void ProgressTracking::UpdateDisplayDetails(const bool force) {
 
 	if (total_backup_size != 0) // prevent division by 0
 		display_percent = (double)(current_size + previous_partitions_size) / (double)(total_backup_size) * 100;
-	sprintf(size_progress, size_prog.c_str(), (current_size + previous_partitions_size) / 1048576, total_backup_size / 1048576, (int)(display_percent));
+	snprintf(size_progress, sizeof(size_progress), size_prog.c_str(), (current_size + previous_partitions_size) / 1048576, total_backup_size / 1048576, (int)(display_percent));
 	DataManager::SetValue("tw_size_progress", size_progress);
 	progress_percent = (display_percent / 100);
 	DataManager::SetProgress((float)(progress_percent));
@@ -101,7 +101,7 @@ void ProgressTracking::UpdateDisplayDetails(const bool force) {
 		char file_progress[1024];
 
 		display_percent = (double)(current_count) / (double)(file_count) * 100;
-		sprintf(file_progress, file_prog.c_str(), current_count, file_count, (int)(display_percent));
+		snprintf(file_progress, sizeof(file_progress), file_prog.c_str(), current_count, file_count, (int)(display_percent));
 		DataManager::SetValue("tw_file_progress", file_progress);
 	}
 #endif

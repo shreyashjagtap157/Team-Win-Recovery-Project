@@ -305,10 +305,11 @@ char *fuse_mnt_resolve_path(const char *progname, const char *orig)
 		dst = (char *) malloc(strlen(buf) + 1 + strlen(lastcomp) + 1);
 		if (dst) {
 			unsigned buflen = strlen(buf);
+			size_t need = strlen(buf) + 1 + strlen(lastcomp) + 1;
 			if (buflen && buf[buflen-1] == '/')
-				sprintf(dst, "%s%s", buf, lastcomp);
+				snprintf(dst, need, "%s%s", buf, lastcomp);
 			else
-				sprintf(dst, "%s/%s", buf, lastcomp);
+				snprintf(dst, need, "%s/%s", buf, lastcomp);
 		}
 	}
 	free(copy);

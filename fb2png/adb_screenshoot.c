@@ -87,7 +87,7 @@ static int adb_write(const char *cmd)
     int sz;
 
     /* Construct command. */
-    sz = sprintf(buf, "%04x%s", strlen(cmd), cmd);
+    sz = snprintf(buf, sizeof(buf), "%04x%s", (int)strlen(cmd), cmd);
 
     write(adb_fd, buf, sz);
 

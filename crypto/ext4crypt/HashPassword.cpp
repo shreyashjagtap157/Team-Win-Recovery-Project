@@ -67,7 +67,7 @@ std::string PersonalizedHash(const char* prefix, const char* key, const size_t k
 	int index = 0;
 	char hex_hash[SHA512_HEX_SIZE + 1];
 	for(index = 0; index < SHA512_DIGEST_LENGTH; index++)
-		sprintf(hex_hash + (index * 2), "%02X", hash[index]);
+		snprintf(hex_hash + (index * 2), 3, "%02X", hash[index]);
 	hex_hash[128] = 0;
 	std::string ret = hex_hash;
 	free(buffer);

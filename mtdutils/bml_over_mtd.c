@@ -66,7 +66,7 @@ static BmlOverMtdReadContext *bml_over_mtd_read_partition(const MtdPartition *pa
 	}
 
 	char mtddevname[32];
-	sprintf(mtddevname, "/dev/mtd/mtd%d", partition->device_index);
+	snprintf(mtddevname, sizeof(mtddevname), "/dev/mtd/mtd%d", partition->device_index);
 	ctx->fd = open(mtddevname, O_RDONLY);
 	if (ctx->fd < 0) {
 		free(ctx);
@@ -102,7 +102,7 @@ static BmlOverMtdWriteContext *bml_over_mtd_write_partition(const MtdPartition *
 	}
 
 	char mtddevname[32];
-	sprintf(mtddevname, "/dev/mtd/mtd%d", partition->device_index);
+	snprintf(mtddevname, sizeof(mtddevname), "/dev/mtd/mtd%d", partition->device_index);
 	ctx->fd = open(mtddevname, O_RDWR);
 	if (ctx->fd < 0) {
 		free(ctx->buffer);

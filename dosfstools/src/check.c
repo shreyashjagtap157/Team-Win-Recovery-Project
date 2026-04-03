@@ -131,7 +131,7 @@ loff_t alloc_rootdir_entry(DOS_FS * fs, DIR_ENT * de, const char *pattern)
 	memset(de, 0, sizeof(DIR_ENT));
 	while (1) {
 	    char expanded[12];
-	    sprintf(expanded, pattern, curr_num);
+		snprintf(expanded, sizeof(expanded), pattern, curr_num);
 	    memcpy(de->name, expanded, 8);
 	    memcpy(de->ext, expanded + 8, 3);
 	    clu_num = fs->root_cluster;
@@ -176,7 +176,7 @@ loff_t alloc_rootdir_entry(DOS_FS * fs, DIR_ENT * de, const char *pattern)
 	memset(de, 0, sizeof(DIR_ENT));
 	while (1) {
 	    char expanded[12];
-	    sprintf(expanded, pattern, curr_num);
+		snprintf(expanded, sizeof(expanded), pattern, curr_num);
 	    memcpy(de->name, expanded, 8);
 	    memcpy(de->ext, expanded + 8, 3);
 	    for (scan = 0; scan < fs->root_entries; scan++)
@@ -260,7 +260,7 @@ static char *file_stat(DOS_FILE * file)
 	date_dos2unix(le16toh(file->dir_ent.time), le16toh(file->dir_ent.date));
     tm = localtime(&date);
     strftime(tmp, 99, "%H:%M:%S %b %d %Y", tm);
-    sprintf(temp, "  Size %u bytes, date %s", le32toh(file->dir_ent.size), tmp);
+	snprintf(temp, sizeof(temp), "  Size %u bytes, date %s", le32toh(file->dir_ent.size), tmp);
     return temp;
 }
 
@@ -394,7 +394,7 @@ static void auto_rename(DOS_FILE * file)
     number = 0;
     while (1) {
 	char num[8];
-	sprintf(num, "%07lu", (unsigned long)number);
+	snprintf(num, sizeof(num), "%07lu", (unsigned long)number);
 	memcpy(file->dir_ent.name, "FSCK", 4);
 	memcpy(file->dir_ent.name + 4, num, 4);
 	memcpy(file->dir_ent.ext, num + 4, 3);

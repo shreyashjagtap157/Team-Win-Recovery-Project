@@ -926,8 +926,12 @@ static int load_crypto_mapping_table(struct crypt_mnt_ftr *crypt_ftr, const unsi
   strlcpy(tgt->target_type, "crypt", DM_MAX_TYPE_NAME);
 #endif
 
-  sprintf(crypt_params, "%s %s 0 %s 0 %s", crypt_ftr->crypto_type_name,
+  {
+    size_t off = crypt_params - buffer;
+    size_t remaining = DM_CRYPT_BUF_SIZE > off ? DM_CRYPT_BUF_SIZE - off : 0;
+    snprintf(crypt_params, remaining, "%s %s 0 %s 0 %s", crypt_ftr->crypto_type_name,
           master_key_ascii, real_blk_name, extra_params);
+  }
 
   printf("%s: target_type = %s\n", __func__, tgt->target_type);
   printf("%s: real_blk_name = %s, extra_params = %s\n", __func__, real_blk_name, extra_params);
@@ -1423,7 +1427,7 @@ static int test_mount_encrypted_fs(struct crypt_mnt_ftr* crypt_ftr,
   } else {
     /* Try mounting the file system anyway, just in case the problem's with
      * the footer, not the key. */
-    sprintf(tmp_mount_point, "%s/tmp_mnt", mount_point);
+    snprintf(tmp_mount_point, sizeof(tmp_mount_point), "%s/tmp_mnt", mount_point);
     mkdir(tmp_mount_point, 0755);
     if (try_mount_multiple_fs(crypto_blkdev, tmp_mount_point, file_system)) {
       printf("Error temp mounting decrypted block device '%s'\n", crypto_blkdev);

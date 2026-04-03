@@ -222,7 +222,7 @@ update_binary_command(const char* path, int retry_count,
                       int status_fd, std::vector<std::string>* cmd)
 {
     char charfd[16];
-    sprintf(charfd, "%i", status_fd);
+    snprintf(charfd, sizeof(charfd), "%i", status_fd);
     cmd->push_back(TMP_UPDATER_BINARY_PATH);
     cmd->push_back(EXPAND(RECOVERY_API_VERSION));
     cmd->push_back(charfd);

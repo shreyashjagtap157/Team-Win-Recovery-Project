@@ -127,12 +127,12 @@ char *mbs_safe_encode_to_buffer(const char *s, size_t *width, char *buf)
 	*width = 0;
 
 	while (p && *p) {
-		if (iscntrl((unsigned char) *p)) {
-			sprintf(r, "\\x%02x", (unsigned char) *p);
-			r += 4;
-			*width += 4;
-			p++;
-		}
+    if (iscntrl((unsigned char) *p)) {
+      snprintf(r, 5, "\\x%02x", (unsigned char) *p);
+      r += 4;
+      *width += 4;
+      p++;
+    }
 #ifdef HAVE_WIDECHAR
 		else {
 			wchar_t wc;
@@ -147,21 +147,21 @@ char *mbs_safe_encode_to_buffer(const char *s, size_t *width, char *buf)
 				 * Not valid multibyte sequence -- maybe it's
 				 * printable char according to the current locales.
 				 */
-				if (!isprint((unsigned char) *p)) {
-					sprintf(r, "\\x%02x", (unsigned char) *p);
-					r += 4;
-					*width += 4;
-				} else {
-					width++;
-					*r++ = *p;
-				}
+        if (!isprint((unsigned char) *p)) {
+          snprintf(r, 5, "\\x%02x", (unsigned char) *p);
+          r += 4;
+          *width += 4;
+        } else {
+          width++;
+          *r++ = *p;
+        }
 			} else if (!iswprint(wc)) {
 				size_t i;
-				for (i = 0; i < len; i++) {
-					sprintf(r, "\\x%02x", (unsigned char) *p);
-					r += 4;
-					*width += 4;
-				}
+        for (i = 0; i < len; i++) {
+          snprintf(r, 5, "\\x%02x", (unsigned char) *p);
+          r += 4;
+          *width += 4;
+        }
 			} else {
 				memcpy(r, p, len);
 				r += len;
@@ -170,12 +170,12 @@ char *mbs_safe_encode_to_buffer(const char *s, size_t *width, char *buf)
 			p += len;
 		}
 #else
-		else if (!isprint((unsigned char) *p)) {
-			sprintf(r, "\\x%02x", (unsigned char) *p);
-			p++;
-			r += 4;
-			*width += 4;
-		} else {
+    else if (!isprint((unsigned char) *p)) {
+      snprintf(r, 5, "\\x%02x", (unsigned char) *p);
+      p++;
+      r += 4;
+      *width += 4;
+    } else {
 			*r++ = *p++;
 			*width++;
 		}

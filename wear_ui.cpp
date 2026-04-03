@@ -98,7 +98,7 @@ void WearRecoveryUI::draw_screen_locked() {
       // Show the current menu item number in relation to total number if
       // items don't fit on the screen.
       if (menu_items > menu_end - menu_start) {
-        sprintf(cur_selection_str, "Current item: %d/%d", menu_sel + 1, menu_items);
+        snprintf(cur_selection_str, sizeof(cur_selection_str), "Current item: %d/%d", menu_sel + 1, menu_items);
         gr_text(gr_sys_font(), x + 4, y, cur_selection_str, 1);
         y += char_height_ + 4;
       }
