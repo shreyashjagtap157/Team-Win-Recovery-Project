@@ -1,0 +1,11 @@
+// Minimal Soong module for minadbd
+cc_binary {
+    name: "minadbd",
+    srcs: [
+        "minadbd.cpp",
+        "minadbd_services.cpp",
+        "fuse_adb_provider.cpp",
+    ],
+    shared_libs: ["libc", "liblog", "libcutils"],
+    cflags: ["-DMINADBD_DEFAULT_PORT=5555"],
+}

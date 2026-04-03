@@ -1,0 +1,11 @@
+// Minimal Soong module for mtdutils used by recovery
+cc_library_shared {
+    name: "libmtdutils",
+    srcs: [
+        "mtdutils.c",
+        "mounts.c",
+        "bml_over_mtd.c",
+    ],
+    export_include_dirs: ["."],
+    shared_libs: ["libc"],
+}

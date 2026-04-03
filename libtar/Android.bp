@@ -1,0 +1,20 @@
+// Minimal Soong module for libtar
+cc_library_shared {
+    name: "libtar",
+    srcs: [
+        "android_utils.c",
+        "append.c",
+        "block.c",
+        "decode.c",
+        "encode.c",
+        "extract.c",
+        "handle.c",
+        "libtar_hash.c",
+        "libtar_list.c",
+        "output.c",
+        "util.c",
+        "wrapper.c",
+    ],
+    export_include_dirs: ["."],
+    shared_libs: ["libc"],
+}

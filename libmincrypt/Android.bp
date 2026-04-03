@@ -1,0 +1,14 @@
+// Minimal Soong module for libmincrypt (TWRP's mincrypt implementation)
+cc_library_shared {
+    name: "libmincrypttwrp",
+    srcs: [
+        "dsa_sig.c",
+        "sha.c",
+        "sha256.c",
+        "rsa.c",
+        "p256.c",
+        "p256_ec.c",
+    ],
+    export_include_dirs: ["includes"],
+    shared_libs: ["libc"],
+}

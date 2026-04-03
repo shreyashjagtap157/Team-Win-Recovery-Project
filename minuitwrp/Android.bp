@@ -1,0 +1,17 @@
+// Minimal Soong module for minui used by TWRP
+cc_library_shared {
+    name: "libminuitwrp",
+    srcs: [
+        "graphics.cpp",
+        "graphics_adf.cpp",
+        "graphics_drm.cpp",
+        "graphics_fbdev.cpp",
+        "graphics_overlay.cpp",
+        "graphics_utils.cpp",
+        "resources.cpp",
+        "truetype.cpp",
+        "events.cpp",
+    ],
+    export_include_dirs: ["include"],
+    shared_libs: ["libc", "libm", "liblog"],
+}

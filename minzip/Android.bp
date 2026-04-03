@@ -1,0 +1,13 @@
+// Minimal Soong module for libminzip
+cc_library_shared {
+    name: "libminzip",
+    srcs: [
+        "Zip.c",
+        "Hash.c",
+        "Inlines.c",
+        "DirUtil.c",
+        "SysUtil.c",
+    ],
+    export_include_dirs: ["."],
+    shared_libs: ["libc", "libm"],
+}

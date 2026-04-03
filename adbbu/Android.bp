@@ -1,0 +1,11 @@
+// Minimal Soong module for libtwadbbu
+cc_library_shared {
+    name: "libtwadbbu",
+    srcs: [
+        "libtwadbbu.cpp",
+        "twrpback.cpp",
+        "adbbumain.cpp",
+    ],
+    export_include_dirs: ["."],
+    shared_libs: ["libc", "liblog"],
+}

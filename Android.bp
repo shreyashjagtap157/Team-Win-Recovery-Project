@@ -6,3 +6,74 @@ subdirs = [
 //    "otautil",
 //    "uncrypt",
 ]
+
+// Minimal Soong modules to allow building core recovery binaries under Soong
+// This is intentionally small and mirrors a subset of Android.mk. It may
+// require further refinement for full builds across Android 10..16.
+
+cc_defaults {
+    name: "recovery_defaults",
+    cflags: ["-Wno-unused-parameter", "-DRECOVERY_API_VERSION=3"],
+    include_dirs: [
+        "bionic",
+        "system/vold",
+        "system/extras",
+        "system/core/adb",
+        "system/core/libsparse",
+        "external/zlib",
+        "external/libselinux/include",
+        "system/extras/ext4_utils",
+    ],
+}
+
+cc_library_shared {
+    name: "libaosprecovery",
+    srcs: [
+        "adb_install.cpp",
+        "legacy_property_service.cpp",
+        "set_metadata.cpp",
+        "tw_atomic.cpp",
+        "installcommand.cpp",
+        "zipwrap.cpp",
+    ],
+    shared_libs: ["libc", "liblog", "libcutils"],
+    cflags: ["-DTW_NO_SHA2_LIBRARY"],
+}
+
+cc_binary {
+    name: "recovery",
+    defaults: ["recovery_defaults"],
+    srcs: [
+        "twrp.cpp",
+        "fixContexts.cpp",
+        "twrpTar.cpp",
+        "exclude.cpp",
+        "find_file.cpp",
+        "infomanager.cpp",
+        "data.cpp",
+        "partition.cpp",
+        "partitionmanager.cpp",
+        "progresstracking.cpp",
+        "twinstall.cpp",
+        "twrp-functions.cpp",
+        "twrpDigestDriver.cpp",
+        "openrecoveryscript.cpp",
+        "tarWrite.c",
+        "twrpAdbBuFifo.cpp",
+    ],
+    shared_libs: [
+        "libaosprecovery",
+        "libz",
+        "libc",
+        "libcutils",
+        "libstdc++",
+        "libtar",
+        "libblkid",
+        "libminuitwrp",
+        "libminadbd",
+        "libmtdutils",
+        "libtwadbbu",
+        "libbootloader_message_twrp",
+    ],
+}
+
