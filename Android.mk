@@ -85,6 +85,11 @@ LOCAL_CFLAGS += -DRECOVERY_API_VERSION=$(RECOVERY_API_VERSION)
 LOCAL_CFLAGS += -Wno-unused-parameter
 LOCAL_CLANG := true
 
+# Security hardening: enable stack protector, fortify, PIE and RELRO where supported
+TARGET_GLOBAL_CFLAGS += -fstack-protector-strong -D_FORTIFY_SOURCE=2 -fstack-clash-protection -fPIE
+TARGET_GLOBAL_LDFLAGS += -Wl,-z,relro -Wl,-z,now -pie
+
+
 #LOCAL_STATIC_LIBRARIES := \
 #    libext4_utils_static \
 #    libsparse_static \
