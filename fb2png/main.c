@@ -41,9 +41,9 @@ int main(int argc, char *argv[])
             printf("Output path is too long!\n");
             exit(-1);
         }
-        sprintf(fn, "%s", argv[1]);
+        snprintf(fn, sizeof(fn), "%s", argv[1]);
     } else if (argc == 1) {
-        sprintf(fn, "%s", DEFAULT_SAVE_PATH);
+        snprintf(fn, sizeof(fn), "%s", DEFAULT_SAVE_PATH);
     } else {
         //if (!strcmp(argv[1], "-h") || !strcmp(argv[1], "--help"))
         printf(

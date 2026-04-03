@@ -45,16 +45,16 @@ bool twadbbu::Check_ADB_Backup_File(std::string fname) {
 	int fd = open(fname.c_str(), O_RDONLY);
 	if (fd < 0) {
 		printf("Unable to open %s for reading: %s.\n", fname.c_str(), strerror(errno));
-		close(fd);
 		return false;
 	}
 	bytes = read(fd, &buf, sizeof(buf));
 	close(fd);
 
-	if (memcpy(&adbbuhdr, buf, sizeof(adbbuhdr)) == NULL) {
-		printf("Unable to memcpy: %s (%s).\n", fname.c_str(), strerror(errno));
+	if (bytes < (int)sizeof(adbbuhdr)) {
+		printf("File %s too small for adb backup header\n", fname.c_str());
 		return false;
 	}
+	memcpy(&adbbuhdr, buf, sizeof(adbbuhdr));
 	adbbuhdrcrc = adbbuhdr.crc;
 	memset(&adbbuhdr.crc, 0, sizeof(adbbuhdr.crc));
 	crc = crc32(0L, Z_NULL, 0);
@@ -71,7 +71,6 @@ std::vector<std::string> twadbbu::Get_ADB_Backup_Files(std::string fname) {
 	int fd = open(fname.c_str(), O_RDONLY);
 	if (fd < 0) {
 		printf("Unable to open %s for reading: %s\n", fname.c_str(), strerror(errno));
-		close(fd);
 		return std::vector<std::string>();
 	}
 
@@ -79,6 +78,11 @@ std::vector<std::string> twadbbu::Get_ADB_Backup_Files(std::string fname) {
 		std::string cmdstr;
 		int readbytes;
 		if ((readbytes = read(fd, &buf, sizeof(buf))) > 0) {
+			if (readbytes < (int)sizeof(structcmd)) {
+				printf("Truncated adb backup control header in %s\n", fname.c_str());
+				close(fd);
+				return std::vector<std::string>();
+			}
 			memcpy(&structcmd, buf, sizeof(structcmd));
 			assert(structcmd.type == TWENDADB || structcmd.type == TWIMG || structcmd.type == TWFN);
 			cmdstr = structcmd.type;
@@ -183,6 +187,10 @@ bool twadbbu::Write_ADB_Stream_Trailer() {
 bool twadbbu::Write_TWFN(std::string Backup_FileName, uint64_t file_size, bool use_compression) {
 	int adb_control_bu_fd;
 	adb_control_bu_fd = open(TW_ADB_BU_CONTROL, O_WRONLY | O_NONBLOCK);
+	if (adb_control_bu_fd < 0) {
+		printf("Cannot open %s for writing: %s\n", TW_ADB_BU_CONTROL, strerror(errno));
+		return false;
+	}
 	struct twfilehdr twfilehdr;
 	strncpy(twfilehdr.start_of_header, TWRP, sizeof(twfilehdr.start_of_header));
 	strncpy(twfilehdr.type, TWFN, sizeof(twfilehdr.type));
@@ -208,6 +216,10 @@ bool twadbbu::Write_TWIMG(std::string Backup_FileName, uint64_t file_size) {
 	struct twfilehdr twimghdr;
 
 	adb_control_bu_fd = open(TW_ADB_BU_CONTROL, O_WRONLY | O_NONBLOCK);
+	if (adb_control_bu_fd < 0) {
+		printf("Cannot open %s for writing: %s\n", TW_ADB_BU_CONTROL, strerror(errno));
+		return false;
+	}
 	strncpy(twimghdr.start_of_header, TWRP, sizeof(twimghdr.start_of_header));
 	strncpy(twimghdr.type, TWIMG, sizeof(twimghdr.type));
 	twimghdr.size = file_size;
@@ -259,6 +271,10 @@ bool twadbbu::Write_TWEOF() {
 bool twadbbu::Write_TWERROR() {
 	struct AdbBackupControlType twerror;
 	int adb_control_bu_fd = open(TW_ADB_BU_CONTROL, O_WRONLY | O_NONBLOCK);
+	if (adb_control_bu_fd < 0) {
+		printf("Cannot open %s for writing: %s\n", TW_ADB_BU_CONTROL, strerror(errno));
+		return false;
+	}
 
 	strncpy(twerror.start_of_header, TWRP, sizeof(twerror.start_of_header));
 	strncpy(twerror.type, TWERROR, sizeof(twerror.type));
@@ -276,6 +292,10 @@ bool twadbbu::Write_TWERROR() {
 bool twadbbu::Write_TWENDADB() {
 	struct AdbBackupControlType endadb;
 	int adb_control_bu_fd = open(TW_ADB_BU_CONTROL, O_WRONLY | O_NONBLOCK);
+	if (adb_control_bu_fd < 0) {
+		printf("Cannot open %s for writing: %s\n", TW_ADB_BU_CONTROL, strerror(errno));
+		return false;
+	}
 
 	memset(&endadb, 0, sizeof(endadb));
 	strncpy(endadb.start_of_header, TWRP, sizeof(endadb.start_of_header));

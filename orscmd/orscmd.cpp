@@ -121,9 +121,13 @@ int main(int argc, char **argv) {
 		return do_getcap(argv[2]);
 	}
 
-	sprintf(command, "%s", argv[1]);
+	int len = 0;
+	len = snprintf(command, sizeof(command), "%s", argv[1]);
 	for (index = 2; index < argc; index++) {
-		sprintf(command, "%s %s", command, argv[index]);
+		if (len < 0 || len >= (int)sizeof(command)) break;
+		int n = snprintf(command + len, sizeof(command) - len, " %s", argv[index]);
+		if (n < 0) break;
+		len += n;
 	}
 
 	write_fd = open(ORS_INPUT_FILE, O_WRONLY);

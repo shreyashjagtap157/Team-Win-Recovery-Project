@@ -1,0 +1,41 @@
+name: Static Analysis
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  static-analysis:
+    name: Run clang-tidy and cppcheck
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang clang-tidy cppcheck bear build-essential
+      - name: Generate compile_commands.json
+        run: |
+          mkdir build && cd build
+          cmake -DCMAKE_EXPORT_COMPILE_COMMANDS=ON .. || true
+          if [ ! -f compile_commands.json ]; then
+            # fallback: try using bear with make
+            bear -- make -j2 || true
+          fi
+      - name: Run clang-tidy
+        run: |
+          if [ -f compile_commands.json ]; then
+            export TIDY=$(command -v clang-tidy || true)
+            if [ -n "$TIDY" ]; then
+              $TIDY -p=./build $(git ls-files '*.c' '*.cpp' '*.cc' | tr '\n' ' ') || true
+            else
+              echo "clang-tidy not found"
+            fi
+          else
+            echo "No compile_commands.json available; skipping clang-tidy"
+          fi
+      - name: Run cppcheck
+        run: |
+          cppcheck --enable=warning,performance,portability --inconclusive --quiet --project=build/compile_commands.json || true
