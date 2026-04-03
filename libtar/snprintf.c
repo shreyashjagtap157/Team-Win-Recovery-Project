@@ -731,7 +731,7 @@ int main (void)
     for (y = 0; fp_nums[y] != 0 ; y++)
     {
       mutt_snprintf (buf1, sizeof (buf1), fp_fmt[x], fp_nums[y]);
-      sprintf (buf2, fp_fmt[x], fp_nums[y]);
+      snprintf(buf2, sizeof(buf2), fp_fmt[x], fp_nums[y]);
       if (strcmp (buf1, buf2))
       {
 	printf("snprintf doesn't match Format: %s\n\tsnprintf = %s\n\tsprintf  = %s\n", 
@@ -745,7 +745,7 @@ int main (void)
     for (y = 0; int_nums[y] != 0 ; y++)
     {
       mutt_snprintf (buf1, sizeof (buf1), int_fmt[x], int_nums[y]);
-      sprintf (buf2, int_fmt[x], int_nums[y]);
+      snprintf(buf2, sizeof(buf2), int_fmt[x], int_nums[y]);
       if (strcmp (buf1, buf2))
       {
 	printf("snprintf doesn't match Format: %s\n\tsnprintf = %s\n\tsprintf  = %s\n", 
